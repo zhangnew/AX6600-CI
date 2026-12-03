@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# AX6600 (jdcloud_re-cs-02) 单设备构建
+
+name: AX6600
+
+on:
+  workflow_dispatch:
+
+permissions: write-all
+
+jobs:
+  build:
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      WRT_CONFIG: AX6600
+      WRT_THEME: argon
+      WRT_NAME: AX6600
+      WRT_SSID: AX6600
+      WRT_WORD: "12345678"
+      WRT_IP: 192.168.33.1
+      WRT_PW: 无
+      WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
+      WRT_BRANCH: owrt
+      WRT_SOURCE: VIKINGYFY/immortalwrt
+      WRT_TEST: false
