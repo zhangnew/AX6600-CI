@@ -17,3 +17,9 @@ if [ -f package/utils/ucode/Makefile ] && [ ! -f package/utils/ucode/patches/999
  )
 PATCH
 fi
+
+# feeds 已在 2026-10 把 libffi 移入 core，固定旧源码里没有，python3/glib2 会缺 ffi.h
+if [ ! -d package/libs/libffi ]; then
+	mkdir -p package/libs
+	cp -a "$GITHUB_WORKSPACE/overlay/package/libs/libffi" package/libs/
+fi
