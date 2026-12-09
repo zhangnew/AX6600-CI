@@ -49,6 +49,7 @@ between the two languages.
 endef
 
 HOST_CONFIGURE_ARGS += \
+	--disable-builddir \
 	--disable-shared \
 	--disable-docs \
 	--disable-multi-os-directory \
@@ -57,6 +58,7 @@ HOST_CONFIGURE_ARGS += \
 	--with-pic
 
 CONFIGURE_ARGS += \
+	--disable-builddir \
 	--disable-docs \
 	--disable-multi-os-directory \
 	--disable-raw-api \
