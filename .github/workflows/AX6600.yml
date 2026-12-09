@@ -5,6 +5,16 @@ name: AX6600
 
 on:
   workflow_dispatch:
+    inputs:
+      wrt_repo:
+        description: 源码仓库
+        default: https://github.com/VIKINGYFY/immortalwrt.git
+      wrt_branch:
+        description: 源码分支（main 高通专用 NSS，owrt 多平台有线）
+        default: main
+      wrt_source:
+        description: 源码标识（用于命名与缓存）
+        default: VIKINGYFY/immortalwrt
 
 permissions: write-all
 
@@ -19,7 +29,7 @@ jobs:
       WRT_WORD: "12345678"
       WRT_IP: 192.168.33.1
       WRT_PW: 无
-      WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
-      WRT_BRANCH: owrt
-      WRT_SOURCE: VIKINGYFY/immortalwrt
+      WRT_REPO: ${{ inputs.wrt_repo }}
+      WRT_BRANCH: ${{ inputs.wrt_branch }}
+      WRT_SOURCE: ${{ inputs.wrt_source }}
       WRT_TEST: false
