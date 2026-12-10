@@ -1,10 +1,6 @@
-# 高质量<免费>交流群
+# AX6600-CI
 
-[IPQ技术讨论群](https://qm.qq.com/q/v7nMhzB4oU)
-
-# 高质量<付费>中转站
-
-[Krill-Code](https://www.krill-code.com/register?invite=959NHQCZGT)
+基于 [VIKINGYFY/OpenWRT-CI](https://github.com/VIKINGYFY/OpenWRT-CI) 模板定制的京东云 AX6600（`jdcloud_re-cs-02`）固件构建仓库。
 
 # 本地编译器
 
@@ -44,26 +40,18 @@ https://drive.wrt.moe/uboot/mediatek
 
 # 固件简要说明
 
-固件每天早上5点自动编译。
+本仓库只构建 AX6600（京东云无线宝，`jdcloud_re-cs-02`）。
 
-固件信息里的时间为编译开始的时间，方便核对上游源码提交时间。
+在 Actions 页面手动触发 `AX6600` 工作流即可编译，默认源码为 `VIKINGYFY/immortalwrt` 的 `main` 分支，产物发布到 Releases。固件信息里的时间为编译开始的时间，方便核对上游源码提交时间。
 
-MEDIATEK系列、QUALCOMMAX系列、ROCKCHIP系列、X86系列。
+上游模板 `VIKINGYFY/OpenWRT-CI` 的 main 每天自动同步到本仓库的 `upstream` 分支，`main` 已并入上游历史，可直接在页面 compare 查看差异。其余型号的构建工作流仅保留手动触发；`Auto-Clean` 每天运行并保留最近 5 个 release，`Cache-Clean` 仅手动执行。
 
 # 目录简要说明
 
-workflows——自定义CI配置
+workflows——自定义 CI 配置（`AX6600.yml` 单设备构建，`Sync-Upstream.yml` 每日同步上游）
 
-Scripts——自定义脚本
+Scripts——自定义脚本（`PRIVATE.sh` 在构建前注入私有修复与补包逻辑）
 
-Config——自定义配置
+Config——自定义配置（`AX6600.txt` 设备配置，`PRIVATE.txt` 私人插件增减，追加在默认配置之后生效）
 
-## Star History
-
-<a href="https://www.star-history.com/?repos=vikingyfy%2Fopenwrt-ci&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&legend=top-left" />
- </picture>
-</a>
+overlay——本地覆盖的包（如 `libffi`）
