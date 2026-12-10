@@ -4,10 +4,7 @@
 name: Auto-Clean
 
 on:
-  #自动清理：每天早上5点
-  schedule:
-    - cron: 13 13 * * *
-  #手动清理
+  #仅手动清理，避免定时清空固件 Release 与运行记录
   workflow_dispatch:
 
 permissions: write-all

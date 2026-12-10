@@ -4,10 +4,7 @@
 name: Cache-Clean
 
 on:
-  #自动清理：每周一早上4点
-  schedule:
-    - cron: 12 12 * * 0
-  #手动清理
+  #仅手动清理，避免定时清空构建缓存
   workflow_dispatch:
 
 permissions: write-all

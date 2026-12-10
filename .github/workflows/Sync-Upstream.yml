@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# 每天同步 VIKINGYFY/OpenWRT-CI 的 main 到本仓库 upstream 分支
+
+name: Sync-Upstream
+
+on:
+  #每天 UTC 19:30（北京时间 03:30）同步一次
+  schedule:
+    - cron: 30 19 * * *
+  #手动同步
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch upstream main
+        run: git fetch --no-tags --depth=1 https://github.com/VIKINGYFY/OpenWRT-CI.git main
+
+      - name: Update upstream branch
+        run: git push origin FETCH_HEAD:refs/heads/upstream --force
+
+      - name: Summary
+        run: echo "upstream branch synced to $(git rev-parse FETCH_HEAD)" >> "$GITHUB_STEP_SUMMARY"
