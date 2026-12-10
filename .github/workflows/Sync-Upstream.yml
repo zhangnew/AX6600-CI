@@ -10,7 +10,7 @@ on:
   #手动同步
   workflow_dispatch:
 
-# GITHUB_TOKEN 无 workflow 文件写权限，推送使用 deploy key（SYNC_SSH_KEY）
+# GITHUB_TOKEN 与 deploy key 均无 workflow 文件写权限，推送使用 PAT（secrets.SYNC_TOKEN，需 repo + workflow scope）
 permissions:
   contents: read
 
@@ -31,19 +31,17 @@ jobs:
       - name: Fetch upstream main
         run: git fetch --no-tags --depth=1 https://github.com/VIKINGYFY/OpenWRT-CI.git main
 
-      - name: Setup SSH
-        env:
-          SYNC_SSH_KEY: ${{ secrets.SYNC_SSH_KEY }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SYNC_SSH_KEY" > ~/.ssh/sync_key
-          chmod 600 ~/.ssh/sync_key
-          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts
-
       - name: Update upstream branch
         env:
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/sync_key -o IdentitiesOnly=yes
-        run: git push git@github.com:zhangnew/AX6600-CI.git FETCH_HEAD:refs/heads/upstream --force
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "::warning::SYNC_TOKEN 未配置，跳过同步（需要含 workflow 权限的 PAT）"
+            exit 0
+          fi
+          auth=$(printf 'x-access-token:%s' "$SYNC_TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+            push https://github.com/zhangnew/AX6600-CI.git FETCH_HEAD:refs/heads/upstream --force
 
       - name: Summary
-        run: echo "upstream branch synced to $(git rev-parse FETCH_HEAD)" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "upstream = $(git rev-parse FETCH_HEAD)" >> "$GITHUB_STEP_SUMMARY"
