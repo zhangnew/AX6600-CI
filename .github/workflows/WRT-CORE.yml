@@ -271,6 +271,14 @@ jobs:
 
             find ./bin/targets/ -iregex ".*\(buildinfo\|json\|sha256sums\|packages\)$" -exec rm -rf {} +
 
+            for IB_FILE in $(find ./bin/targets/ -type f -iname "*imagebuilder*.tar.*") ; do
+              IB_NAME=$(basename "$IB_FILE")
+              sha256sum "$IB_FILE" | awk -v f="$IB_NAME" '{print $1 "  " f}' > "./upload/$IB_NAME.sha256"
+              mv -f "$IB_FILE" "./upload/$IB_NAME"
+              echo "IB_FILE=$IB_NAME" >> $GITHUB_ENV
+              echo "IB_SHA256=$(awk '{print $1}' "./upload/$IB_NAME.sha256")" >> $GITHUB_ENV
+            done
+
             for FILE in $(find ./bin/targets/ -type f -iname "*$WRT_TARGET*") ; do
               EXT=$(basename $FILE | cut -d '.' -f 2-)
               NAME=$(basename $FILE | cut -d '.' -f 1 | grep -io "\($WRT_TARGET\).*")
@@ -310,6 +318,31 @@ jobs:
 
             内核版本：${{env.WRT_KVER}}
             插件列表：${{env.WRT_LIST}}
+
+      - name: Trigger CNB Pack
+        if: ${{ !inputs.WRT_TEST && env.IB_FILE != '' }}
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          CNB_REPO: ${{ vars.CNB_PACK_REPO }}
+        run: |
+          if [ -z "$CNB_TOKEN" ] || [ -z "$CNB_REPO" ]; then
+            echo "CNB_TOKEN or CNB_PACK_REPO not configured, skipping CNB pack trigger."
+            exit 0
+          fi
+          IB_TAG="${WRT_CONFIG}-${WRT_INFO}-${WRT_BRANCH}-${WRT_DATE}"
+          IB_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${IB_TAG}/${IB_FILE}"
+          PAYLOAD=$(jq -n \
+            --arg event "api_trigger_pack" \
+            --arg branch "main" \
+            --arg ib_tag "$IB_TAG" \
+            --arg ib_url "$IB_URL" \
+            --arg ib_sha256 "$IB_SHA256" \
+            --arg source_commit "$WRT_HASH" \
+            '{event: $event, branch: $branch, sync: false, env: {IB_TAG: $ib_tag, IB_URL: $ib_url, IB_SHA256: $ib_sha256, SOURCE_COMMIT: $source_commit}}')
+          curl -fsSL -X POST "https://api.cnb.cool/${CNB_REPO}/-/build/start" \
+            -H "Authorization: Bearer ${CNB_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD"
 
   cache-rollover:
     name: Roll cache generations
