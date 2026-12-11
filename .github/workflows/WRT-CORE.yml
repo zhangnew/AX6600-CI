@@ -323,7 +323,7 @@ jobs:
         if: ${{ !inputs.WRT_TEST && env.IB_FILE != '' }}
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
-          CNB_REPO: ${{ vars.CNB_PACK_REPO }}
+          CNB_REPO: ${{ secrets.CNB_PACK_REPO }}
         run: |
           if [ -z "$CNB_TOKEN" ] || [ -z "$CNB_REPO" ]; then
             echo "CNB_TOKEN or CNB_PACK_REPO not configured, skipping CNB pack trigger."
